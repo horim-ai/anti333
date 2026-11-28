@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Delete, ArrowRight, UserCheck, RefreshCw, Sparkles, User, Hash } from 'lucide-react';
+import { Delete, ArrowRight, UserCheck, RefreshCw, Sparkles, User, Hash, GraduationCap } from 'lucide-react';
 import { getStudentData } from '../../utils/storage';
 
 export default function StudentLogin({ onLogin }) {
@@ -59,20 +59,28 @@ export default function StudentLogin({ onLogin }) {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-200">
-      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 gap-8 bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-8 sm:p-10">
+      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 gap-8 bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-8 sm:p-10 relative">
         
+        {/* 우측 상단 버전 표시 뱃지 */}
+        <div className="absolute top-6 right-8 hidden sm:flex items-center space-x-1.5 text-xs text-slate-400 font-mono font-semibold">
+          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>v0.5</span>
+        </div>
+
         {/* 좌측 안내 및 이름 입력 영역 */}
         <div className="md:col-span-5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-100 pb-6 md:pb-0 md:pr-8">
           <div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold mb-4">
-              <UserCheck className="w-4 h-4 text-indigo-600" />
-              <span>학생 학습 등록</span>
+            {/* 호림T 수업 안내 뱃지 */}
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold mb-4 shadow-sm">
+              <GraduationCap className="w-4 h-4 text-indigo-600" />
+              <span>👨‍🏫 호림T와 함께하는 정보 수업</span>
             </div>
+
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
               학번과 이름을<br />입력해 주세요
             </h2>
             <p className="mt-3 text-slate-500 text-sm leading-relaxed">
-              <strong>4자리 학번</strong>(예: 1학년 2반 5번 → <code className="bg-slate-100 text-indigo-700 px-1.5 py-0.5 rounded font-mono font-bold">1205</code>)과 <strong>이름</strong>을 입력하면 학습 진도가 안전하게 보관됩니다.
+              호림T와 함께 알고리즘과 프로그래밍을 재미있게 배워봐요! <strong>4자리 학번</strong>과 <strong>이름</strong>을 입력하면 진도와 점수가 안전하게 보관됩니다.
             </p>
 
             {/* 학생 이름 입력 필드 */}
@@ -105,11 +113,12 @@ export default function StudentLogin({ onLogin }) {
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-100">
-            <div className="flex items-center space-x-2 text-xs text-slate-400">
-              <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>태블릿 터치 화면 및 가상 키패드를 모두 지원합니다.</span>
+          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center space-x-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span>지도교사: 호림T</span>
             </div>
+            <span className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">v0.5</span>
           </div>
         </div>
 

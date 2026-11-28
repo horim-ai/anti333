@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, ArrowRight, Sparkles, Award, Star, PlayCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, ArrowRight, Sparkles, Award, Star, PlayCircle, GraduationCap } from 'lucide-react';
 import FinalReportModal from './FinalReportModal';
 
 export default function UnitDashboard({ studentData, onSelectLesson }) {
@@ -63,22 +63,22 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
       {/* 학생 환영 및 진도 요약 카드 */}
       <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 rounded-3xl p-8 text-white shadow-xl shadow-indigo-100 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-indigo-100 text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span className="font-mono font-bold">[{studentData?.studentId}]</span>
-            {studentData?.studentName && (
-              <>
-                <span>·</span>
-                <span className="font-bold">{studentData.studentName} 학생</span>
-              </>
-            )}
-            <span>학습 공간</span>
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-indigo-100 text-xs font-semibold">
+              <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
+              <span>호림T의 정보 교실 (v0.5)</span>
+            </span>
+            <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-indigo-200 text-xs font-mono font-bold">
+              <span>학번 [{studentData?.studentId}]</span>
+              {studentData?.studentName && <span>· {studentData.studentName} 학생</span>}
+            </span>
           </div>
+
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             {studentData?.studentName ? `${studentData.studentName} 학생, 환영합니다!` : '알고리즘과 프로그래밍 단원에 오신 것을 환영합니다!'}
           </h2>
           <p className="mt-2 text-indigo-100 text-sm max-w-xl leading-relaxed">
-            모든 차시를 자유롭게 선택하여 학습할 수 있습니다. 태블릿 화면에서 직접 블록을 조작하고 퀴즈를 풀며 컴퓨팅 사고력을 키워보세요.
+            호림T와 함께하는 4개 차시 단원 학습입니다. 태블릿 화면에서 직접 블록을 조작하고 퀴즈를 풀며 컴퓨팅 사고력을 키워보세요.
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
         </div>
       </div>
 
-      {/* 차시 카드 그리드 (태블릿 2열 반응형 - 모든 카드 즉시 활성화) */}
+      {/* 차시 카드 그리드 (태블릿 2열 반응형) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {lessons.map((lesson) => {
           return (
