@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, Monitor, BookOpen, User, Settings, Sparkles } from 'lucide-react';
+import { LogOut, Monitor, BookOpen, User, Settings, BarChart3 } from 'lucide-react';
 import TeacherSettingsModal from './TeacherSettingsModal';
 
-export default function Header({ studentId, studentName, onLogout }) {
+export default function Header({ studentId, studentName, onLogout, onOpenTeacherPage }) {
   const [windowSize, setWindowSize] = useState({
     width: window.innerWidth,
     height: window.innerHeight
@@ -31,7 +31,7 @@ export default function Header({ studentId, studentName, onLogout }) {
             <div className="flex items-center space-x-1.5">
               <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">중학 정보</span>
               <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 border border-amber-200">호림T</span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-500">v0.5</span>
+              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-500">v0.6</span>
             </div>
             <h1 className="text-base sm:text-lg font-bold text-slate-800 leading-tight">알고리즘과 프로그래밍</h1>
           </div>
@@ -63,6 +63,17 @@ export default function Header({ studentId, studentName, onLogout }) {
               )}
             </div>
           )}
+
+          {/* 교사 결과 페이지 진입 버튼 */}
+          <button
+            type="button"
+            onClick={onOpenTeacherPage}
+            className="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-colors"
+            title="교사용 결과 조회 (비번 1234)"
+          >
+            <BarChart3 className="w-3.5 h-3.5 text-amber-600" />
+            <span>교사 결과</span>
+          </button>
 
           {/* 교사용 구글 시트 설정 버튼 */}
           <button

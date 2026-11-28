@@ -62,3 +62,33 @@ export const setActiveStudentId = (studentId) => {
 export const clearStudentSession = () => {
   localStorage.removeItem(ACTIVE_SESSION_KEY);
 };
+
+/**
+ * 현재 브라우저(LocalStorage)에 저장된 모든 학생 학습 데이터 조회 (학번 오름차순)
+ */
+export const getAllStudentsData = () => {
+  const results = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(STORAGE_KEY_PREFIX)) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key));
+        if (parsed && parsed.studentId) {
+          results.push(parsed);
+        }
+      } catch (e) {
+        console.error('Failed to parse student record:', key, e);
+      }
+    }
+  }
+  return results.sort((a, b) => String(a.studentId).localeCompare(String(b.studentId)));
+};
+
+/**
+ * 특정 학생 데이터 삭제 (교사용 관리 기능)
+ */
+export const deleteStudentData = (studentId) => {
+  if (!studentId) return;
+  localStorage.removeItem(`${STORAGE_KEY_PREFIX}${studentId}`);
+};
+

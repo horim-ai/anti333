@@ -69,3 +69,32 @@ export const sendToGoogleSheet = async (studentData, isFinalSubmitted = false) =
     return { success: false, reason: err.message };
   }
 };
+
+/**
+ * 구글 시트 웹 앱에서 전체 학생 데이터(JSON) 불러오기
+ * (Apps Script doGet이 JSON 배열을 반환하도록 배포된 경우 동작)
+ */
+export const fetchFromGoogleSheet = async () => {
+  const sheetUrl = getSheetUrl();
+  if (!sheetUrl) {
+    return { success: false, reason: '연동된 구글 시트 URL이 없습니다.', data: [] };
+  }
+  try {
+    const response = await fetch(`${sheetUrl}?action=list`, {
+      method: 'GET',
+      redirect: 'follow'
+    });
+    const text = await response.text();
+    const parsed = JSON.parse(text);
+    if (Array.isArray(parsed)) {
+      return { success: true, data: parsed };
+    }
+    if (parsed && Array.isArray(parsed.data)) {
+      return { success: true, data: parsed.data };
+    }
+    return { success: false, reason: '시트 응답 형식이 JSON 목록이 아닙니다. (기존 Apps Script doGet 업데이트 필요)', data: [] };
+  } catch (err) {
+    return { success: false, reason: '구글 시트 데이터를 불러오지 못했습니다. (Apps Script 재배포 또는 권한을 확인하세요)', data: [] };
+  }
+};
+

@@ -1,0 +1,341 @@
+import React, { useState, useEffect } from 'react';
+import {
+  ArrowLeft, Users, Award, CheckCircle2, Search, Download,
+  RefreshCw, FileSpreadsheet, Trash2, Database, Cloud, Settings
+} from 'lucide-react';
+import { getAllStudentsData, deleteStudentData } from '../../utils/storage';
+import { fetchFromGoogleSheet } from '../../utils/sheetApi';
+import TeacherSettingsModal from '../common/TeacherSettingsModal';
+
+export default function TeacherDashboard({ onBack }) {
+  const [sourceMode, setSourceMode] = useState('local'); // 'local' | 'sheet'
+  const [localRows, setLocalRows] = useState([]);
+  const [sheetRows, setSheetRows] = useState([]);
+  const [loadingSheet, setLoadingSheet] = useState(false);
+  const [sheetMessage, setSheetMessage] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSettings, setShowSettings] = useState(false);
+
+  const loadLocalData = () => {
+    const raw = getAllStudentsData();
+    const formatted = raw.map((s) => {
+      const lp = s.lessonsProgress || {};
+      const s1 = lp[1]?.score || 0;
+      const s2 = lp[2]?.score || 0;
+      const s3 = lp[3]?.score || 0;
+      const s4 = lp[4]?.score || 0;
+      const avg = Math.round((s1 + s2 + s3 + s4) / 4);
+      const completedCount = [1, 2, 3, 4].filter(id => lp[id]?.completed).length;
+      return {
+        studentId: s.studentId,
+        studentName: s.studentName || '-',
+        score1: s1,
+        score2: s2,
+        score3: s3,
+        score4: s4,
+        avgScore: avg,
+        completedCount,
+        completedText: `${completedCount}/4`,
+        statusText: completedCount === 4 ? '단원완료' : '학습진행중',
+        timestamp: s.lastUpdatedAt
+          ? new Date(s.lastUpdatedAt).toLocaleString('ko-KR')
+          : s.createdAt
+          ? new Date(s.createdAt).toLocaleString('ko-KR')
+          : '-'
+      };
+    });
+    setLocalRows(formatted);
+  };
+
+  useEffect(() => {
+    loadLocalData();
+  }, []);
+
+  const handleFetchSheet = async () => {
+    setSourceMode('sheet');
+    setLoadingSheet(true);
+    setSheetMessage('');
+    const res = await fetchFromGoogleSheet();
+    setLoadingSheet(false);
+    if (res.success) {
+      setSheetRows(res.data);
+      if (res.data.length === 0) {
+        setSheetMessage('구글 시트에 아직 기록된 학생 데이터가 없습니다.');
+      }
+    } else {
+      setSheetRows([]);
+      setSheetMessage(res.reason || '구글 시트에서 데이터를 불러오지 못했습니다.');
+    }
+  };
+
+  const handleDeleteLocal = (studentId) => {
+    if (window.confirm(`학번 [${studentId}] 학생의 이 기기 저장 기록을 삭제할까요?`)) {
+      deleteStudentData(studentId);
+      loadLocalData();
+    }
+  };
+
+  const activeRows = sourceMode === 'local' ? localRows : sheetRows;
+  const filteredRows = activeRows.filter((row) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      String(row.studentId).toLowerCase().includes(q) ||
+      String(row.studentName).toLowerCase().includes(q)
+    );
+  });
+
+  // 통계 계산
+  const totalStudents = activeRows.length;
+  const completedStudents = activeRows.filter(
+    r => r.completedCount === 4 || r.completedText === '4/4' || r.statusText === '최종제출완료' || r.statusText === '단원완료'
+  ).length;
+  const classAvg = totalStudents > 0
+    ? Math.round(activeRows.reduce((acc, r) => acc + Number(r.avgScore || 0), 0) / totalStudents)
+    : 0;
+
+  // CSV(엑셀) 다운로드
+  const handleDownloadCSV = () => {
+    if (filteredRows.length === 0) {
+      alert('내보낼 학생 데이터가 없습니다.');
+      return;
+    }
+    const headers = ['학번', '이름', '1차시(문제분해)', '2차시(제어구조)', '3차시(변수리스트)', '4차시(디버깅)', '평균점수', '완료차시', '상태', '최근기록일시'];
+    const csvLines = [
+      headers.join(','),
+      ...filteredRows.map(r => [
+        `"${r.studentId}"`,
+        `"${r.studentName}"`,
+        r.score1,
+        r.score2,
+        r.score3,
+        r.score4,
+        r.avgScore,
+        `"${r.completedText}"`,
+        `"${r.statusText}"`,
+        `"${r.timestamp}"`
+      ].join(','))
+    ];
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `호림T_알고리즘단원_학습결과_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto px-6 py-8">
+      {/* 상단 타이틀 & 제어 바 */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="flex items-center space-x-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="h-11 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center space-x-1.5 shadow-sm transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>초기화면으로</span>
+          </button>
+          <div>
+            <span className="text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-md">호림T 교사 전용 (v0.6)</span>
+            <h2 className="text-2xl font-extrabold text-slate-900 mt-1">학생 학습 결과 조회 대시보드</h2>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowSettings(true)}
+            className="h-11 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center space-x-1.5 shadow-sm"
+          >
+            <Settings className="w-4 h-4 text-slate-500" />
+            <span>시트 URL 설정</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadCSV}
+            className="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-emerald-100 transition-all"
+          >
+            <Download className="w-4 h-4" />
+            <span>엑셀(CSV) 다운로드</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 학급 요약 카드 3종 */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <Users className="w-6 h-6" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-slate-500">조회된 참여 학생</div>
+            <div className="text-2xl font-extrabold text-slate-900">{totalStudents}명</div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <CheckCircle2 className="w-6 h-6" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-slate-500">전체 4차시 완료</div>
+            <div className="text-2xl font-extrabold text-emerald-700">{completedStudents}명</div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <Award className="w-6 h-6" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-slate-500">전체 평균 점수</div>
+            <div className="text-2xl font-extrabold text-indigo-700">{classAvg}점</div>
+          </div>
+        </div>
+      </div>
+
+      {/* 데이터 소스 전환 탭 & 검색창 */}
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          {/* 데이터 소스 선택 */}
+          <div className="flex bg-slate-100 p-1 rounded-2xl space-x-1 self-start">
+            <button
+              type="button"
+              onClick={() => { setSourceMode('local'); loadLocalData(); }}
+              className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                sourceMode === 'local'
+                  ? 'bg-white text-indigo-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Database className="w-4 h-4" />
+              <span>이 기기 저장 결과 ({localRows.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleFetchSheet}
+              className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                sourceMode === 'sheet'
+                  ? 'bg-white text-emerald-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Cloud className="w-4 h-4" />
+              <span>구글 시트 불러오기</span>
+            </button>
+          </div>
+
+          {/* 검색 및 새로고침 */}
+          <div className="flex items-center space-x-2">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="학번 또는 이름 검색..."
+                className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-indigo-500"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => sourceMode === 'local' ? loadLocalData() : handleFetchSheet()}
+              className="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600"
+              title="새로고침"
+            >
+              <RefreshCw className={`w-4 h-4 ${loadingSheet ? 'animate-spin text-indigo-600' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* 구글 시트 상태 안내 */}
+        {sourceMode === 'sheet' && sheetMessage && (
+          <div className="m-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between">
+            <span>{sheetMessage}</span>
+            <span className="text-[11px] text-amber-700 font-semibold">
+              (새 google-apps-script.js 코드로 '새 배포' 시 시트 목록 조회 가능)
+            </span>
+          </div>
+        )}
+
+        {/* 결과 테이블 */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                <th className="py-3.5 px-5">학번</th>
+                <th className="py-3.5 px-4">이름</th>
+                <th className="py-3.5 px-3 text-center">1차시</th>
+                <th className="py-3.5 px-3 text-center">2차시</th>
+                <th className="py-3.5 px-3 text-center">3차시</th>
+                <th className="py-3.5 px-3 text-center">4차시</th>
+                <th className="py-3.5 px-4 text-center">평균</th>
+                <th className="py-3.5 px-4 text-center">상태</th>
+                <th className="py-3.5 px-4">최근 기록</th>
+                {sourceMode === 'local' && <th className="py-3.5 px-4 text-center">관리</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-sm">
+              {loadingSheet ? (
+                <tr>
+                  <td colSpan={10} className="py-12 text-center text-slate-400 text-xs">
+                    구글 시트에서 데이터를 불러오는 중입니다...
+                  </td>
+                </tr>
+              ) : filteredRows.length === 0 ? (
+                <tr>
+                  <td colSpan={10} className="py-12 text-center text-slate-400 text-xs">
+                    표시할 학생 학습 결과가 없습니다.
+                  </td>
+                </tr>
+              ) : (
+                filteredRows.map((row) => (
+                  <tr key={row.studentId} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3.5 px-5 font-mono font-extrabold text-indigo-900">{row.studentId}</td>
+                    <td className="py-3.5 px-4 font-bold text-slate-800">{row.studentName}</td>
+                    <td className="py-3.5 px-3 text-center font-semibold text-slate-700">{row.score1}점</td>
+                    <td className="py-3.5 px-3 text-center font-semibold text-slate-700">{row.score2}점</td>
+                    <td className="py-3.5 px-3 text-center font-semibold text-slate-700">{row.score3}점</td>
+                    <td className="py-3.5 px-3 text-center font-semibold text-slate-700">{row.score4}점</td>
+                    <td className="py-3.5 px-4 text-center font-extrabold text-indigo-700">{row.avgScore}점</td>
+                    <td className="py-3.5 px-4 text-center">
+                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                        row.completedText === '4/4' || row.statusText === '최종제출완료' || row.statusText === '단원완료'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {row.completedText} ({row.statusText})
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-slate-500">{row.timestamp}</td>
+                    {sourceMode === 'local' && (
+                      <td className="py-3.5 px-4 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteLocal(row.studentId)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          title="기록 삭제"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {showSettings && (
+        <TeacherSettingsModal onClose={() => setShowSettings(false)} />
+      )}
+    </div>
+  );
+}

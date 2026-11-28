@@ -7,32 +7,30 @@ import Lesson1 from './components/lessons/Lesson1';
 import Lesson2 from './components/lessons/Lesson2';
 import Lesson3 from './components/lessons/Lesson3';
 import Lesson4 from './components/lessons/Lesson4';
-import { getActiveStudentId, setActiveStudentId, getStudentData, saveStudentData } from './utils/storage';
+import TeacherAuthModal from './components/teacher/TeacherAuthModal';
+import TeacherDashboard from './components/teacher/TeacherDashboard';
+import { setActiveStudentId, getStudentData, saveStudentData } from './utils/storage';
 import { sendToGoogleSheet } from './utils/sheetApi';
 
 export default function App() {
+  // 초기 입장 화면은 항상 학번과 이름을 입력하는 로그인 화면으로 시작
   const [currentStudentId, setCurrentStudentId] = useState(null);
   const [studentData, setStudentData] = useState(null);
   const [activeLessonId, setActiveLessonId] = useState(null);
 
-  useEffect(() => {
-    // 이전 활성 세션 학번 복원
-    const activeId = getActiveStudentId();
-    if (activeId && activeId.length === 4) {
-      setCurrentStudentId(activeId);
-      const data = getStudentData(activeId);
-      setStudentData(data);
-    }
-  }, []);
+  // 교사 결과 페이지 상태
+  const [showTeacherAuth, setShowTeacherAuth] = useState(false);
+  const [isTeacherView, setIsTeacherView] = useState(false);
 
   useEffect(() => {
     // 차시 변경 또는 화면 전환 시 스크롤 최상단 초기화
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [activeLessonId]);
+  }, [activeLessonId, isTeacherView, currentStudentId]);
 
   const handleLogin = (studentId, studentName, isResume = true) => {
     setActiveStudentId(studentId);
     setCurrentStudentId(studentId);
+    setIsTeacherView(false);
 
     let data = getStudentData(studentId);
     if (!data || !isResume) {
@@ -64,6 +62,7 @@ export default function App() {
     setCurrentStudentId(null);
     setStudentData(null);
     setActiveLessonId(null);
+    setIsTeacherView(false);
   };
 
   const handleCompleteLesson = (lessonId, score, nextLessonId = null) => {
@@ -86,13 +85,13 @@ export default function App() {
     saveStudentData(currentStudentId, updatedData);
     setStudentData(updatedData);
 
-    // 차시 완료 시 구글 시트와 백그라운드 자동 동기화 (설정된 URL이 있을 경우)
+    // 차시 완료 시 구글 시트와 백그라운드 자동 동기화
     sendToGoogleSheet(updatedData, false).catch(err => console.log('Auto-sync notice:', err));
 
     if (nextLessonId) {
       setActiveLessonId(nextLessonId);
     } else {
-      setActiveLessonId(null); // 대시보드로 돌아가기
+      setActiveLessonId(null);
     }
   };
 
@@ -106,12 +105,23 @@ export default function App() {
         studentId={currentStudentId}
         studentName={studentData?.studentName}
         onLogout={handleLogout}
+        onOpenTeacherPage={() => {
+          if (isTeacherView) return;
+          setShowTeacherAuth(true);
+        }}
       />
 
       {/* 메인 뷰포트 (최소 1024px 기준 가로 레이아웃) */}
       <main className="flex-1 w-full max-w-7xl mx-auto">
-        {!currentStudentId ? (
-          <StudentLogin onLogin={handleLogin} />
+        {isTeacherView ? (
+          <TeacherDashboard
+            onBack={() => setIsTeacherView(false)}
+          />
+        ) : !currentStudentId ? (
+          <StudentLogin
+            onLogin={handleLogin}
+            onOpenTeacherPage={() => setShowTeacherAuth(true)}
+          />
         ) : activeLessonId === 1 ? (
           <Lesson1
             onBack={() => setActiveLessonId(null)}
@@ -143,6 +153,17 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* 교사 비밀번호 인증 모달 (1234) */}
+      {showTeacherAuth && (
+        <TeacherAuthModal
+          onSuccess={() => {
+            setShowTeacherAuth(false);
+            setIsTeacherView(true);
+          }}
+          onClose={() => setShowTeacherAuth(false)}
+        />
+      )}
     </div>
   );
 }

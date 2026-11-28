@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Delete, ArrowRight, UserCheck, RefreshCw, Sparkles, User, Hash, GraduationCap } from 'lucide-react';
+import { Delete, ArrowRight, RefreshCw, Sparkles, User, Hash, GraduationCap, Lock } from 'lucide-react';
 import { getStudentData } from '../../utils/storage';
 
-export default function StudentLogin({ onLogin }) {
+export default function StudentLogin({ onLogin, onOpenTeacherPage }) {
   const [studentId, setStudentId] = useState('');
   const [studentName, setStudentName] = useState('');
   const [error, setError] = useState('');
@@ -64,7 +64,7 @@ export default function StudentLogin({ onLogin }) {
         {/* 우측 상단 버전 표시 뱃지 */}
         <div className="absolute top-6 right-8 hidden sm:flex items-center space-x-1.5 text-xs text-slate-400 font-mono font-semibold">
           <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>v0.5</span>
+          <span>v0.6</span>
         </div>
 
         {/* 좌측 안내 및 이름 입력 영역 */}
@@ -117,8 +117,16 @@ export default function StudentLogin({ onLogin }) {
             <div className="flex items-center space-x-1.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>지도교사: 호림T</span>
+              <span className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">v0.6</span>
             </div>
-            <span className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">v0.5</span>
+            <button
+              type="button"
+              onClick={onOpenTeacherPage}
+              className="flex items-center space-x-1 text-slate-500 hover:text-indigo-700 font-bold transition-colors"
+            >
+              <Lock className="w-3 h-3" />
+              <span>교사 결과 보기</span>
+            </button>
           </div>
         </div>
 

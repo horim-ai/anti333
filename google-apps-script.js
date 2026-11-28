@@ -94,6 +94,34 @@ function doPost(e) {
   }
 }
 
+// 웹 브라우저나 교사용 결과 페이지에서 조회 시 전체 성적 데이터(JSON) 반환
 function doGet(e) {
-  return ContentService.createTextOutput("Google Apps Script 웹 앱이 정상 작동 중입니다.");
+  try {
+    var action = e && e.parameter ? e.parameter.action : "";
+    if (action === "list") {
+      var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+      var rows = sheet.getDataRange().getValues();
+      var list = [];
+      for (var i = 1; i < rows.length; i++) {
+        list.push({
+          timestamp: rows[i][0],
+          studentId: String(rows[i][1]),
+          studentName: String(rows[i][2]),
+          score1: Number(rows[i][3] || 0),
+          score2: Number(rows[i][4] || 0),
+          score3: Number(rows[i][5] || 0),
+          score4: Number(rows[i][6] || 0),
+          avgScore: Number(rows[i][7] || 0),
+          completedText: String(rows[i][8] || "0/4"),
+          statusText: String(rows[i][9] || "학습진행중")
+        });
+      }
+      return ContentService.createTextOutput(JSON.stringify({ status: "success", data: list }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput("Google Apps Script 웹 앱이 정상 작동 중입니다.");
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
