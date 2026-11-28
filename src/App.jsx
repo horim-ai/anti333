@@ -66,7 +66,7 @@ export default function App() {
     setIsTeacherView(false);
   };
 
-  const handleCompleteLesson = (lessonId, score, nextLessonId = null) => {
+  const handleCompleteLesson = (lessonId, score, nextLessonId = null, essay = null) => {
     if (!currentStudentId || !studentData) return;
 
     const updatedProgress = {
@@ -74,7 +74,8 @@ export default function App() {
       [lessonId]: {
         completed: score >= 60 ? true : studentData.lessonsProgress[lessonId]?.completed || false,
         score: Math.max(score, studentData.lessonsProgress[lessonId]?.score || 0),
-        tries: (studentData.lessonsProgress[lessonId]?.tries || 0) + 1
+        tries: (studentData.lessonsProgress[lessonId]?.tries || 0) + 1,
+        essay: essay || studentData.lessonsProgress[lessonId]?.essay || null
       }
     };
 

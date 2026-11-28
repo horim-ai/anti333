@@ -47,6 +47,13 @@ export default function Lesson3({ onBack, onSelectLesson, onCompleteLesson }) {
     }
   ];
 
+  const essayQuestion = {
+    question: "게임에서 플레이어가 보석을 먹을 때마다 점수가 10점씩 올라가게 하려면, 어떤 이름의 '변수'를 만들고 값을 어떻게 바꾸어야 할지 설명해 보세요.",
+    rubric: "변수, score, 점수, 대입, 저장, +10, 증가",
+    hint: "score라는 변수 상자를 만들고, 기존 값에 10을 더해 다시 저장하는 식을 떠올려 보세요.",
+    placeholder: "예: score라는 변수를 만들고 처음에 0을 넣은 뒤, 보석을 먹을 때마다 score = score + 10 으로 바꿉니다."
+  };
+
   const lessonInfo = {
     title: "3차시: 변수와 리스트",
     tag: "3차시",
@@ -279,8 +286,9 @@ export default function Lesson3({ onBack, onSelectLesson, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
+          essayQuestion={essayQuestion}
           nextLessonId={4}
-          onComplete={(score, nextId) => onCompleteLesson(3, score, nextId)}
+          onComplete={(score, nextId, essay) => onCompleteLesson(3, score, nextId, essay)}
         />
       )}
     </LessonContainer>

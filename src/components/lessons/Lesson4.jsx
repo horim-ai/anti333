@@ -80,6 +80,13 @@ export default function Lesson4({ onBack, onSelectLesson, onCompleteLesson }) {
     }
   ];
 
+  const essayQuestion = {
+    question: "프로그램을 실행했을 때 문법 오류는 없지만 내가 원하던 계산 결과와 다르게 나올 때, 이 오류를 무엇이라 부르며 어떻게 고칠 수 있을지 서술해 보세요.",
+    rubric: "논리 오류, 디버깅, 원인, 추적, 조건, 수정",
+    hint: "'논리 오류'와 오류를 찾아 수정하는 '디버깅' 과정을 연결하여 설명해 보세요.",
+    placeholder: "예: 논리 오류라고 부르며, 코드의 계산식이나 조건문을 한 줄씩 확인해 원인을 찾고 수정하는 디버깅으로 고칠 수 있습니다."
+  };
+
   const lessonInfo = {
     title: "4차시: 프로그램 설계와 디버깅",
     tag: "4차시",
@@ -253,8 +260,9 @@ export default function Lesson4({ onBack, onSelectLesson, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
+          essayQuestion={essayQuestion}
           nextLessonId={null}
-          onComplete={(score, nextId) => onCompleteLesson(4, score, nextId)}
+          onComplete={(score, nextId, essay) => onCompleteLesson(4, score, nextId, essay)}
         />
       )}
     </LessonContainer>

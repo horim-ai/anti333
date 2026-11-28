@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft, Users, Award, CheckCircle2, Search, Download,
-  RefreshCw, Trash2, Database, Cloud, Settings, Server
+  RefreshCw, Trash2, Database, Cloud, Settings, Server, MessageSquare, X
 } from 'lucide-react';
 import { getAllStudentsData, deleteStudentData } from '../../utils/storage';
 import { fetchFromGoogleSheet } from '../../utils/sheetApi';
@@ -17,6 +17,7 @@ export default function TeacherDashboard({ onBack }) {
   const [remoteMessage, setRemoteMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSettings, setShowSettings] = useState(false);
+  const [selectedEssayStudent, setSelectedEssayStudent] = useState(null);
 
   const loadLocalData = () => {
     const raw = getAllStudentsData();
@@ -28,6 +29,14 @@ export default function TeacherDashboard({ onBack }) {
       const s4 = lp[4]?.score || 0;
       const avg = Math.round((s1 + s2 + s3 + s4) / 4);
       const completedCount = [1, 2, 3, 4].filter(id => lp[id]?.completed).length;
+      const essays = {
+        1: lp[1]?.essay || null,
+        2: lp[2]?.essay || null,
+        3: lp[3]?.essay || null,
+        4: lp[4]?.essay || null
+      };
+      const essayCount = Object.values(essays).filter(Boolean).length;
+
       return {
         studentId: s.studentId,
         studentName: s.studentName || '-',
@@ -39,6 +48,8 @@ export default function TeacherDashboard({ onBack }) {
         completedCount,
         completedText: `${completedCount}/4`,
         statusText: completedCount === 4 ? '단원완료' : '학습진행중',
+        essays,
+        essayCount,
         timestamp: s.lastUpdatedAt
           ? new Date(s.lastUpdatedAt).toLocaleString('ko-KR')
           : s.createdAt
@@ -121,7 +132,7 @@ export default function TeacherDashboard({ onBack }) {
       alert('내보낼 학생 데이터가 없습니다.');
       return;
     }
-    const headers = ['학번', '이름', '1차시(문제분해)', '2차시(제어구조)', '3차시(변수리스트)', '4차시(디버깅)', '평균점수', '완료차시', '상태', '최근기록일시'];
+    const headers = ['학번', '이름', '1차시', '2차시', '3차시', '4차시', '평균점수', '완료차시', '상태', '최근기록일시'];
     const csvLines = [
       headers.join(','),
       ...filteredRows.map(r => [
@@ -173,7 +184,7 @@ export default function TeacherDashboard({ onBack }) {
             className="h-11 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center space-x-1.5 shadow-sm"
           >
             <Settings className="w-4 h-4 text-slate-500" />
-            <span>DB · 시트 연동 설정</span>
+            <span>AI · DB · 시트 설정</span>
           </button>
           <button
             type="button"
@@ -223,7 +234,6 @@ export default function TeacherDashboard({ onBack }) {
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           
-          {/* 데이터 소스 선택 */}
           <div className="flex flex-wrap bg-slate-100 p-1 rounded-2xl gap-1 self-start">
             <button
               type="button"
@@ -263,7 +273,6 @@ export default function TeacherDashboard({ onBack }) {
             </button>
           </div>
 
-          {/* 검색 및 새로고침 */}
           <div className="flex items-center space-x-2">
             <div className="relative flex-1 sm:w-64">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -290,7 +299,6 @@ export default function TeacherDashboard({ onBack }) {
           </div>
         </div>
 
-        {/* 원격 DB/시트 상태 안내 */}
         {sourceMode !== 'local' && remoteMessage && (
           <div className="m-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2">
             <span>{remoteMessage}</span>
@@ -318,6 +326,7 @@ export default function TeacherDashboard({ onBack }) {
                 <th className="py-3.5 px-3 text-center">3차시</th>
                 <th className="py-3.5 px-3 text-center">4차시</th>
                 <th className="py-3.5 px-4 text-center">평균</th>
+                <th className="py-3.5 px-4 text-center">서답형</th>
                 <th className="py-3.5 px-4 text-center">상태</th>
                 <th className="py-3.5 px-4">최근 기록</th>
                 {sourceMode === 'local' && <th className="py-3.5 px-4 text-center">관리</th>}
@@ -326,13 +335,13 @@ export default function TeacherDashboard({ onBack }) {
             <tbody className="divide-y divide-slate-100 text-sm">
               {loadingRemote ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={11} className="py-12 text-center text-slate-400 text-xs">
                     데이터를 불러오는 중입니다...
                   </td>
                 </tr>
               ) : filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan={11} className="py-12 text-center text-slate-400 text-xs">
                     표시할 학생 학습 결과가 없습니다.
                   </td>
                 </tr>
@@ -346,6 +355,24 @@ export default function TeacherDashboard({ onBack }) {
                     <td className="py-3.5 px-3 text-center font-semibold text-slate-700">{row.score3}점</td>
                     <td className="py-3.5 px-3 text-center font-semibold text-slate-700">{row.score4}점</td>
                     <td className="py-3.5 px-4 text-center font-extrabold text-indigo-700">{row.avgScore}점</td>
+                    <td className="py-3.5 px-4 text-center">
+                      {sourceMode === 'local' ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedEssayStudent(row)}
+                          className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                            row.essayCount > 0
+                              ? 'bg-violet-100 text-violet-800 hover:bg-violet-200'
+                              : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                          }`}
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>{row.essayCount}/4 보기</span>
+                        </button>
+                      ) : (
+                        <span className="text-xs text-slate-400">-</span>
+                      )}
+                    </td>
                     <td className="py-3.5 px-4 text-center">
                       <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
                         row.completedText === '4/4' || row.statusText === '최종제출완료' || row.statusText === '단원완료'
@@ -375,6 +402,62 @@ export default function TeacherDashboard({ onBack }) {
           </table>
         </div>
       </div>
+
+      {/* 서답형 답안 및 AI 피드백 상세 모달 */}
+      {selectedEssayStudent && (
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative max-h-[88vh] overflow-y-auto">
+            <button
+              type="button"
+              onClick={() => setSelectedEssayStudent(null)}
+              className="absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="mb-5">
+              <span className="text-xs font-bold text-violet-700 bg-violet-100 px-2.5 py-1 rounded-lg">서답형 답안 & AI 피드백 확인</span>
+              <h3 className="text-xl font-extrabold text-slate-900 mt-2">
+                학번 {selectedEssayStudent.studentId} · {selectedEssayStudent.studentName} 학생
+              </h3>
+            </div>
+
+            <div className="space-y-4">
+              {[1, 2, 3, 4].map((lessonId) => {
+                const essay = selectedEssayStudent.essays?.[lessonId];
+                return (
+                  <div key={lessonId} className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-extrabold text-indigo-700">{lessonId}차시 서답형</span>
+                      {essay ? (
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                          essay.checked ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'
+                        }`}>
+                          {essay.checked ? '✅ 학생 확인 체크됨' : '작성 완료'}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">미작성</span>
+                      )}
+                    </div>
+                    {essay ? (
+                      <div className="space-y-2 text-xs">
+                        <div className="font-semibold text-slate-600">{essay.question}</div>
+                        <div className="p-3 bg-white rounded-xl border border-slate-200 text-slate-900 font-medium">
+                          {essay.answer}
+                        </div>
+                        <div className="p-2.5 bg-violet-50 rounded-xl border border-violet-200 text-violet-900">
+                          <strong>AI 피드백:</strong> {essay.feedback}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-400">아직 서답형 답안을 제출하지 않았습니다.</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {showSettings && (
         <TeacherSettingsModal onClose={() => setShowSettings(false)} />

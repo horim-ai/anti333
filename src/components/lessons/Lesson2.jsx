@@ -129,6 +129,13 @@ export default function Lesson2({ onBack, onSelectLesson, onCompleteLesson }) {
     }
   ];
 
+  const essayQuestion = {
+    question: "비가 오는 날 학교에 갈 때를 가정하여, '만약 ~라면(선택 구조)'을 사용한 짧은 알고리즘 문장을 작성해 보세요.",
+    rubric: "만약, 비, 조건, 선택 구조, 우산, 아니면",
+    hint: "'만약 비가 온다면 ~하고, 그렇지 않으면 ~한다' 형식으로 조건과 결과를 나누어 적어보세요.",
+    placeholder: "예: 만약 비가 온다면 우산을 챙기고, 그렇지 않으면 그냥 걸어간다."
+  };
+
   const lessonInfo = {
     title: "2차시: 순차·선택·반복 구조",
     tag: "2차시",
@@ -391,8 +398,9 @@ export default function Lesson2({ onBack, onSelectLesson, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
+          essayQuestion={essayQuestion}
           nextLessonId={3}
-          onComplete={(score, nextId) => onCompleteLesson(2, score, nextId)}
+          onComplete={(score, nextId, essay) => onCompleteLesson(2, score, nextId, essay)}
         />
       )}
     </LessonContainer>

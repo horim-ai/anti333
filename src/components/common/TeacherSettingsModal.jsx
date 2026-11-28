@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
-import { X, Save, CheckCircle2, FileSpreadsheet, HelpCircle, Database, Copy } from 'lucide-react';
+import { X, Save, CheckCircle2, FileSpreadsheet, HelpCircle, Database, Copy, Sparkles } from 'lucide-react';
 import { getSheetUrl, setSheetUrl, sendToGoogleSheet } from '../../utils/sheetApi';
 import { getSupabaseConfig, setSupabaseConfig, sendToSupabase } from '../../utils/supabaseApi';
+import { getGeminiApiKey, setGeminiApiKey } from '../../utils/geminiApi';
 
 export default function TeacherSettingsModal({ onClose }) {
-  const [activeTab, setActiveTab] = useState('supabase'); // 'supabase' | 'sheet'
+  const [activeTab, setActiveTab] = useState('gemini'); // 'gemini' | 'supabase' | 'sheet'
+
+  // Gemini 상태
+  const [geminiKey, setGeminiKeyInput] = useState(getGeminiApiKey());
+  const [geminiSaved, setGeminiSaved] = useState(false);
 
   // 구글 시트 상태
   const [sheetUrlInput, setSheetUrlInput] = useState(getSheetUrl());
@@ -40,6 +45,12 @@ ALTER TABLE public.student_results ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow public select" ON public.student_results FOR SELECT USING (true);
 CREATE POLICY "Allow public insert" ON public.student_results FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow public update" ON public.student_results FOR UPDATE USING (true) WITH CHECK (true);`;
+
+  const handleSaveGemini = () => {
+    setGeminiApiKey(geminiKey);
+    setGeminiSaved(true);
+    setTimeout(() => setGeminiSaved(false), 2000);
+  };
 
   const handleSaveSupabase = () => {
     setSupabaseConfig(supaUrl, supaKey);
@@ -135,17 +146,33 @@ CREATE POLICY "Allow public update" ON public.student_results FOR UPDATE USING (
         </button>
 
         <div className="flex items-center space-x-3 mb-5">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-            {activeTab === 'supabase' ? <Database className="w-6 h-6" /> : <FileSpreadsheet className="w-6 h-6" />}
+          <div className="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center">
+            {activeTab === 'gemini' ? (
+              <Sparkles className="w-6 h-6" />
+            ) : activeTab === 'supabase' ? (
+              <Database className="w-6 h-6" />
+            ) : (
+              <FileSpreadsheet className="w-6 h-6" />
+            )}
           </div>
           <div>
-            <h3 className="text-xl font-bold text-slate-900">교사용 DB · 시트 연동 설정</h3>
-            <p className="text-xs text-slate-500">학생 학습 결과를 수집할 Supabase DB 또는 구글 시트를 설정합니다.</p>
+            <h3 className="text-xl font-bold text-slate-900">교사용 AI · DB · 시트 연동 설정</h3>
+            <p className="text-xs text-slate-500">제미나이 AI 피드백 키와 Supabase DB, 구글 시트를 설정합니다.</p>
           </div>
         </div>
 
-        {/* 탭 선택 */}
+        {/* 3개 탭 선택 */}
         <div className="flex bg-slate-100 p-1 rounded-2xl space-x-1 mb-5">
+          <button
+            type="button"
+            onClick={() => { setActiveTab('gemini'); setShowGuide(false); }}
+            className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all ${
+              activeTab === 'gemini' ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-600'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Gemini AI 설정</span>
+          </button>
           <button
             type="button"
             onClick={() => { setActiveTab('supabase'); setShowGuide(false); }}
@@ -154,7 +181,7 @@ CREATE POLICY "Allow public update" ON public.student_results FOR UPDATE USING (
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Supabase DB 연동</span>
+            <span>Supabase DB</span>
           </button>
           <button
             type="button"
@@ -164,9 +191,49 @@ CREATE POLICY "Allow public update" ON public.student_results FOR UPDATE USING (
             }`}
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>구글 시트 연동</span>
+            <span>구글 시트</span>
           </button>
         </div>
+
+        {/* Gemini AI 설정 탭 */}
+        {activeTab === 'gemini' && (
+          <div>
+            <div className="mb-4">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Google Gemini API Key (Google AI Studio 발급):
+              </label>
+              <input
+                type="password"
+                value={geminiKey}
+                onChange={(e) => setGeminiKeyInput(e.target.value)}
+                placeholder="AIzaSy..."
+                className="w-full h-12 px-4 rounded-xl border border-slate-300 text-xs font-mono text-slate-800 outline-none focus:border-violet-600"
+              />
+              <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                * 서답형 문항에서 학생이 [제미나이 AI 피드백 받기]를 누르면 <code>gemini-2.5-flash</code> 모델이 맞춤형 칭찬과 보완점을 생성합니다.<br />
+                * API 키를 등록하지 않아도 기본 스마트 분석 피드백은 정상 작동합니다.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSaveGemini}
+              className="w-full h-11 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 transition-all shadow-sm"
+            >
+              {geminiSaved ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+                  <span>Gemini API 키 저장 완료!</span>
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4" />
+                  <span>Gemini API 키 저장하기</span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
 
         {/* Supabase 설정 탭 */}
         {activeTab === 'supabase' && (

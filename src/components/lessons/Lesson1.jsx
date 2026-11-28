@@ -73,6 +73,13 @@ export default function Lesson1({ onBack, onSelectLesson, onCompleteLesson }) {
     }
   ];
 
+  const essayQuestion = {
+    question: "일상생활 속 하나의 문제(예: 라면 끓이기, 등교 준비 등)를 정하고, '문제 분해'를 통해 3단계 이상의 명확한 순서로 나누어 적어보세요.",
+    rubric: "문제 분해, 순서, 단계, 시작, 끝, 명확성",
+    hint: "예: 1단계 물 끓이기 → 2단계 면과 스프 넣기 → 3단계 4분 기다린 후 그릇에 담기",
+    placeholder: "예: [등교 준비] 1. 기상 후 세수하기 2. 교복 입기 3. 책가방 챙기기 4. 현관문 나서기"
+  };
+
   const lessonInfo = {
     title: "1차시: 문제 분해와 알고리즘",
     tag: "1차시",
@@ -313,8 +320,9 @@ export default function Lesson1({ onBack, onSelectLesson, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
+          essayQuestion={essayQuestion}
           nextLessonId={2}
-          onComplete={(score, nextId) => onCompleteLesson(1, score, nextId)}
+          onComplete={(score, nextId, essay) => onCompleteLesson(1, score, nextId, essay)}
         />
       )}
     </LessonContainer>
