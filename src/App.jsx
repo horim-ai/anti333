@@ -20,7 +20,7 @@ export default function App() {
     }
   }, []);
 
-  const handleLogin = (studentId, isResume = true) => {
+  const handleLogin = (studentId, studentName, isResume = true) => {
     setActiveStudentId(studentId);
     setCurrentStudentId(studentId);
 
@@ -28,6 +28,7 @@ export default function App() {
     if (!data || !isResume) {
       data = {
         studentId,
+        studentName,
         createdAt: new Date().toISOString(),
         currentLesson: 1,
         lessonsProgress: {
@@ -36,6 +37,13 @@ export default function App() {
           3: { completed: false, score: 0, tries: 0 },
           4: { completed: false, score: 0, tries: 0 }
         }
+      };
+      saveStudentData(studentId, data);
+    } else {
+      // 기존 데이터에 이름 업데이트
+      data = {
+        ...data,
+        studentName: studentName || data.studentName || ''
       };
       saveStudentData(studentId, data);
     }
@@ -57,6 +65,7 @@ export default function App() {
       {/* 상단 네비게이션 헤더 */}
       <Header
         studentId={currentStudentId}
+        studentName={studentData?.studentName}
         onLogout={handleLogout}
       />
 

@@ -1,6 +1,6 @@
 /**
  * LocalStorage 기반 학생 학습 상태 관리 유틸리티
- * 중요: 학생 이름은 수집/저장하지 않으며, 오직 4자리 학번(studentId)으로만 식별합니다.
+ * 학생 식별: 4자리 학번(studentId)과 학생 이름(studentName)
  */
 
 const STORAGE_KEY_PREFIX = 'algostep_student_';
@@ -23,6 +23,7 @@ export const saveStudentData = (studentId, data) => {
   try {
     const existing = getStudentData(studentId) || {
       studentId,
+      studentName: data.studentName || '',
       createdAt: new Date().toISOString(),
       currentLesson: 1,
       lessonsProgress: {
@@ -35,6 +36,7 @@ export const saveStudentData = (studentId, data) => {
     const updated = {
       ...existing,
       ...data,
+      studentName: data.studentName || existing.studentName || '',
       lastUpdatedAt: new Date().toISOString()
     };
     localStorage.setItem(`${STORAGE_KEY_PREFIX}${studentId}`, JSON.stringify(updated));

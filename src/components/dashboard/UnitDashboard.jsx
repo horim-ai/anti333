@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, CheckCircle2, Lock, ArrowRight, Sparkles, Award } from 'lucide-react';
+import { BookOpen, CheckCircle2, Lock, ArrowRight, Sparkles, Award, User } from 'lucide-react';
 
 export default function UnitDashboard({ studentData, onSelectLesson }) {
   const lessons = [
@@ -44,10 +44,17 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
         <div>
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-indigo-100 text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>학번 [{studentData?.studentId}] 학습자 공간</span>
+            <span className="font-mono font-bold">[{studentData?.studentId}]</span>
+            {studentData?.studentName && (
+              <>
+                <span>·</span>
+                <span className="font-bold">{studentData.studentName} 학생</span>
+              </>
+            )}
+            <span>학습 공간</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            알고리즘과 프로그래밍 단원에 오신 것을 환영합니다!
+            {studentData?.studentName ? `${studentData.studentName} 학생, 환영합니다!` : '알고리즘과 프로그래밍 단원에 오신 것을 환영합니다!'}
           </h2>
           <p className="mt-2 text-indigo-100 text-sm max-w-xl leading-relaxed">
             총 4개의 차시로 구성된 단원 학습입니다. 태블릿 화면에서 직접 블록을 조작하고 퀴즈를 풀며 컴퓨팅 사고력을 키워보세요.
@@ -61,7 +68,7 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
           </div>
           <div>
             <div className="text-xs text-indigo-200 font-semibold">1단계 구현 상태</div>
-            <div className="text-base font-bold text-white">환경 구축 & 로그인 완료</div>
+            <div className="text-base font-bold text-white">학번+이름 로그인 완료</div>
             <div className="text-[11px] text-emerald-300 font-medium">1024×768 / 1366×768 대응</div>
           </div>
         </div>

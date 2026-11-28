@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, Monitor, BookOpen } from 'lucide-react';
+import { LogOut, Monitor, BookOpen, User } from 'lucide-react';
 
-export default function Header({ studentId, onLogout }) {
+export default function Header({ studentId, studentName, onLogout }) {
   const [windowSize, setWindowSize] = useState({
     width: window.innerWidth,
     height: window.innerHeight
@@ -30,7 +30,7 @@ export default function Header({ studentId, onLogout }) {
         </div>
       </div>
 
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center space-x-3 sm:space-x-4">
         {/* 해상도 모니터 뱃지 (1024x768, 1366x768 등 확인용) */}
         <div className="hidden md:flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
           <Monitor className="w-3.5 h-3.5 text-slate-400" />
@@ -40,11 +40,20 @@ export default function Header({ studentId, onLogout }) {
           </span>
         </div>
 
-        {/* 학번 표시 뱃지 */}
+        {/* 학번 & 이름 표시 뱃지 */}
         {studentId && (
           <div className="flex items-center space-x-2 bg-indigo-50 border border-indigo-200/80 px-3.5 py-1.5 rounded-xl">
             <span className="text-xs text-indigo-600 font-medium">학번</span>
-            <span className="text-base font-extrabold text-indigo-900 tracking-wider">{studentId}</span>
+            <span className="text-sm font-extrabold text-indigo-900 tracking-wider">{studentId}</span>
+            {studentName && (
+              <>
+                <span className="text-indigo-300">|</span>
+                <span className="text-sm font-bold text-indigo-800 flex items-center space-x-1">
+                  <User className="w-3.5 h-3.5 text-indigo-600 inline" />
+                  <span>{studentName}</span>
+                </span>
+              </>
+            )}
           </div>
         )}
 
@@ -53,10 +62,10 @@ export default function Header({ studentId, onLogout }) {
           <button
             onClick={onLogout}
             className="flex items-center space-x-1.5 px-3 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-medium transition-colors"
-            title="학번 변경 / 로그아웃"
+            title="학생 변경 / 로그아웃"
           >
             <LogOut className="w-4 h-4" />
-            <span className="hidden sm:inline">학번 변경</span>
+            <span className="hidden sm:inline">변경</span>
           </button>
         )}
       </div>
