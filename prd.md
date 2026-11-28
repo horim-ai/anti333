@@ -78,6 +78,10 @@
    - 각 차시 화면 상단에 차시 간 바로가기 내비게이터(1차시~4차시) 및 다음 차시 바로 시작 기능 제공.
 4. **결과 확인 및 제출**:
    - 4개 차시 종합 성취도 리포트 카드 (배지, 정답률, 학습 시간).
+   - **Supabase 데이터베이스 실시간 연동 (PostgreSQL + RLS)**:
+     - `student_results` 테이블에 학번 기준 `upsert`로 실시간 학습 점수 및 완료 상태 자동 저장
+     - 환경 변수(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) 또는 교사 설정 모달(⚙️)에서 Project URL / Anon Key 등록·테스트·SQL 스키마 복사 지원
+     - 교사용 결과 조회 페이지(`TeacherDashboard`)에서 **`Supabase DB 불러오기`** 탭을 통해 전 학생 성적을 실시간 조회
    - **구글 스프레드시트(Apps Script Web App) 실시간 연동**:
      - 기본 배포 웹 앱 URL 연동 완료 (`https://script.google.com/macros/s/AKfycbws_brJHyXLQAsFeZ3vB22_I2TApV3kpppJvV9-RaUVs7BClk2KVjEw6pq8r6W8KVs/exec`)
      - 차시 완료 시마다 백그라운드 자동 점수 동기화

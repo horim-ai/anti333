@@ -11,6 +11,7 @@ import TeacherAuthModal from './components/teacher/TeacherAuthModal';
 import TeacherDashboard from './components/teacher/TeacherDashboard';
 import { setActiveStudentId, getStudentData, saveStudentData } from './utils/storage';
 import { sendToGoogleSheet } from './utils/sheetApi';
+import { sendToSupabase } from './utils/supabaseApi';
 
 export default function App() {
   // 초기 입장 화면은 항상 학번과 이름을 입력하는 로그인 화면으로 시작
@@ -85,8 +86,9 @@ export default function App() {
     saveStudentData(currentStudentId, updatedData);
     setStudentData(updatedData);
 
-    // 차시 완료 시 구글 시트와 백그라운드 자동 동기화
-    sendToGoogleSheet(updatedData, false).catch(err => console.log('Auto-sync notice:', err));
+    // 차시 완료 시 구글 시트 및 Supabase 백그라운드 자동 동기화
+    sendToGoogleSheet(updatedData, false).catch(err => console.log('Auto-sync sheet:', err));
+    sendToSupabase(updatedData, false).catch(err => console.log('Auto-sync supabase:', err));
 
     if (nextLessonId) {
       setActiveLessonId(nextLessonId);

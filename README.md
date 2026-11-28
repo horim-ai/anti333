@@ -46,6 +46,17 @@ http://localhost:3000
 
 ---
 
+## 🗄 Supabase 데이터베이스 연동 방법 (권장)
+
+구글 시트와 함께(또는 단독으로) **Supabase PostgreSQL**에 학생들의 4개 차시 점수 및 완료 현황을 실시간 저장·조회할 수 있습니다.
+
+1. [Supabase](https://supabase.com)에서 새 프로젝트를 생성합니다.
+2. 좌측 메뉴 **[SQL Editor] → [New query]**를 열고 [`supabase-schema.sql`](file:///c:/Users/Owner/Desktop/anti/supabase-schema.sql) 내용을 붙여넣고 **[Run]**을 클릭해 `student_results` 테이블을 생성합니다.
+3. **[Project Settings] → [API]**에서 `Project URL`과 `anon public` 키를 복사합니다.
+4. 앱 상단 헤더 우측 **⚙️ (설정) → [Supabase DB 연동]** 탭에 입력 후 저장하거나, Vercel 배포 시 환경 변수(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`)로 등록하면 모든 기기에서 자동 연동됩니다.
+
+---
+
 ## 📊 구글 스프레드시트(Apps Script) 연동 방법 (선생님용)
 
 학생들의 4개 차시 학습 점수와 최종 제출 현황을 구글 시트로 실시간 자동 수집할 수 있습니다.

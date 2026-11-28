@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Award, CheckCircle2, Copy, Sparkles, X, Star, Send, FileSpreadsheet } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { sendToGoogleSheet, getSheetUrl } from '../../utils/sheetApi';
+import { sendToSupabase, getSupabaseConfig } from '../../utils/supabaseApi';
 
 export default function FinalReportModal({ studentData, onClose }) {
   const [copied, setCopied] = useState(false);
@@ -48,18 +49,23 @@ export default function FinalReportModal({ studentData, onClose }) {
 
   const handleSubmitToSheet = async () => {
     const sheetUrl = getSheetUrl();
-    if (!sheetUrl) {
-      alert('선생님의 구글 시트 웹 앱 URL이 설정되지 않았습니다. 상단 ⚙️ 설정에서 구글 시트 URL을 먼저 등록해 주세요.');
+    const supaConfig = getSupabaseConfig();
+    if (!sheetUrl && !supaConfig.url) {
+      alert('연동된 구글 시트 또는 Supabase 설정이 없습니다. 상단 ⚙️ 설정에서 먼저 등록해 주세요.');
       return;
     }
     setSubmitting(true);
-    const res = await sendToGoogleSheet(studentData, true);
+    const promises = [];
+    if (sheetUrl) promises.push(sendToGoogleSheet(studentData, true));
+    if (supaConfig.url && supaConfig.anonKey) promises.push(sendToSupabase(studentData, true));
+
+    const results = await Promise.all(promises);
     setSubmitting(false);
 
-    if (res.success) {
+    if (results.some(r => r.success)) {
       setSubmitSuccess(true);
     } else {
-      alert('전송 중 오류가 발생했습니다: ' + (res.reason || '네트워크 오류'));
+      alert('전송 중 오류가 발생했습니다: ' + (results[0]?.reason || '네트워크 오류'));
     }
   };
 

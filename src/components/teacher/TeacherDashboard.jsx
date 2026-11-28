@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft, Users, Award, CheckCircle2, Search, Download,
-  RefreshCw, FileSpreadsheet, Trash2, Database, Cloud, Settings
+  RefreshCw, Trash2, Database, Cloud, Settings, Server
 } from 'lucide-react';
 import { getAllStudentsData, deleteStudentData } from '../../utils/storage';
 import { fetchFromGoogleSheet } from '../../utils/sheetApi';
+import { fetchFromSupabase } from '../../utils/supabaseApi';
 import TeacherSettingsModal from '../common/TeacherSettingsModal';
 
 export default function TeacherDashboard({ onBack }) {
-  const [sourceMode, setSourceMode] = useState('local'); // 'local' | 'sheet'
+  const [sourceMode, setSourceMode] = useState('local'); // 'local' | 'supabase' | 'sheet'
   const [localRows, setLocalRows] = useState([]);
+  const [supabaseRows, setSupabaseRows] = useState([]);
   const [sheetRows, setSheetRows] = useState([]);
-  const [loadingSheet, setLoadingSheet] = useState(false);
-  const [sheetMessage, setSheetMessage] = useState('');
+  const [loadingRemote, setLoadingRemote] = useState(false);
+  const [remoteMessage, setRemoteMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSettings, setShowSettings] = useState(false);
 
@@ -51,20 +53,37 @@ export default function TeacherDashboard({ onBack }) {
     loadLocalData();
   }, []);
 
+  const handleFetchSupabase = async () => {
+    setSourceMode('supabase');
+    setLoadingRemote(true);
+    setRemoteMessage('');
+    const res = await fetchFromSupabase();
+    setLoadingRemote(false);
+    if (res.success) {
+      setSupabaseRows(res.data);
+      if (res.data.length === 0) {
+        setRemoteMessage('Supabase 테이블에 아직 저장된 학생 데이터가 없습니다.');
+      }
+    } else {
+      setSupabaseRows([]);
+      setRemoteMessage(res.reason || 'Supabase 데이터를 불러오지 못했습니다.');
+    }
+  };
+
   const handleFetchSheet = async () => {
     setSourceMode('sheet');
-    setLoadingSheet(true);
-    setSheetMessage('');
+    setLoadingRemote(true);
+    setRemoteMessage('');
     const res = await fetchFromGoogleSheet();
-    setLoadingSheet(false);
+    setLoadingRemote(false);
     if (res.success) {
       setSheetRows(res.data);
       if (res.data.length === 0) {
-        setSheetMessage('구글 시트에 아직 기록된 학생 데이터가 없습니다.');
+        setRemoteMessage('구글 시트에 아직 기록된 학생 데이터가 없습니다.');
       }
     } else {
       setSheetRows([]);
-      setSheetMessage(res.reason || '구글 시트에서 데이터를 불러오지 못했습니다.');
+      setRemoteMessage(res.reason || '구글 시트에서 데이터를 불러오지 못했습니다.');
     }
   };
 
@@ -75,7 +94,9 @@ export default function TeacherDashboard({ onBack }) {
     }
   };
 
-  const activeRows = sourceMode === 'local' ? localRows : sheetRows;
+  const activeRows =
+    sourceMode === 'local' ? localRows : sourceMode === 'supabase' ? supabaseRows : sheetRows;
+
   const filteredRows = activeRows.filter((row) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -152,7 +173,7 @@ export default function TeacherDashboard({ onBack }) {
             className="h-11 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center space-x-1.5 shadow-sm"
           >
             <Settings className="w-4 h-4 text-slate-500" />
-            <span>시트 URL 설정</span>
+            <span>DB · 시트 연동 설정</span>
           </button>
           <button
             type="button"
@@ -200,26 +221,38 @@ export default function TeacherDashboard({ onBack }) {
 
       {/* 데이터 소스 전환 탭 & 검색창 */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           
           {/* 데이터 소스 선택 */}
-          <div className="flex bg-slate-100 p-1 rounded-2xl space-x-1 self-start">
+          <div className="flex flex-wrap bg-slate-100 p-1 rounded-2xl gap-1 self-start">
             <button
               type="button"
-              onClick={() => { setSourceMode('local'); loadLocalData(); }}
-              className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              onClick={() => { setSourceMode('local'); setRemoteMessage(''); loadLocalData(); }}
+              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                 sourceMode === 'local'
                   ? 'bg-white text-indigo-700 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Database className="w-4 h-4" />
-              <span>이 기기 저장 결과 ({localRows.length})</span>
+              <span>이 기기 저장 ({localRows.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleFetchSupabase}
+              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                sourceMode === 'supabase'
+                  ? 'bg-white text-violet-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Server className="w-4 h-4" />
+              <span>Supabase DB 불러오기</span>
             </button>
             <button
               type="button"
               onClick={handleFetchSheet}
-              className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                 sourceMode === 'sheet'
                   ? 'bg-white text-emerald-700 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -244,22 +277,32 @@ export default function TeacherDashboard({ onBack }) {
             </div>
             <button
               type="button"
-              onClick={() => sourceMode === 'local' ? loadLocalData() : handleFetchSheet()}
+              onClick={() => {
+                if (sourceMode === 'local') loadLocalData();
+                else if (sourceMode === 'supabase') handleFetchSupabase();
+                else handleFetchSheet();
+              }}
               className="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600"
               title="새로고침"
             >
-              <RefreshCw className={`w-4 h-4 ${loadingSheet ? 'animate-spin text-indigo-600' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loadingRemote ? 'animate-spin text-indigo-600' : ''}`} />
             </button>
           </div>
         </div>
 
-        {/* 구글 시트 상태 안내 */}
-        {sourceMode === 'sheet' && sheetMessage && (
-          <div className="m-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between">
-            <span>{sheetMessage}</span>
-            <span className="text-[11px] text-amber-700 font-semibold">
-              (새 google-apps-script.js 코드로 '새 배포' 시 시트 목록 조회 가능)
-            </span>
+        {/* 원격 DB/시트 상태 안내 */}
+        {sourceMode !== 'local' && remoteMessage && (
+          <div className="m-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2">
+            <span>{remoteMessage}</span>
+            {sourceMode === 'supabase' && (
+              <button
+                type="button"
+                onClick={() => setShowSettings(true)}
+                className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold shrink-0"
+              >
+                Supabase 설정하기
+              </button>
+            )}
           </div>
         )}
 
@@ -281,10 +324,10 @@ export default function TeacherDashboard({ onBack }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
-              {loadingSheet ? (
+              {loadingRemote ? (
                 <tr>
                   <td colSpan={10} className="py-12 text-center text-slate-400 text-xs">
-                    구글 시트에서 데이터를 불러오는 중입니다...
+                    데이터를 불러오는 중입니다...
                   </td>
                 </tr>
               ) : filteredRows.length === 0 ? (
