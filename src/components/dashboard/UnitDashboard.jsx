@@ -66,7 +66,7 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-indigo-100 text-xs font-semibold">
               <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
-              <span>호림T의 정보 교실 (v0.7)</span>
+              <span>호림T의 정보 교실 (v1.0)</span>
             </span>
             <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-indigo-200 text-xs font-mono font-bold">
               <span>학번 [{studentData?.studentId}]</span>

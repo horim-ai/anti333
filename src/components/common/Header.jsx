@@ -31,7 +31,7 @@ export default function Header({ studentId, studentName, onLogout, onOpenTeacher
             <div className="flex items-center space-x-1.5">
               <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">중학 정보</span>
               <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 border border-amber-200">호림T</span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-500">v0.7</span>
+              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-500">v1.0</span>
             </div>
             <h1 className="text-base sm:text-lg font-bold text-slate-800 leading-tight">알고리즘과 프로그래밍</h1>
           </div>

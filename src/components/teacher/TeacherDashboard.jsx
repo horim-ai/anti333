@@ -172,7 +172,7 @@ export default function TeacherDashboard({ onBack }) {
             <span>초기화면으로</span>
           </button>
           <div>
-            <span className="text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-md">호림T 교사 전용 (v0.7)</span>
+            <span className="text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-md">호림T 교사 전용 (v1.0)</span>
             <h2 className="text-2xl font-extrabold text-slate-900 mt-1">학생 학습 결과 조회 대시보드</h2>
           </div>
         </div>

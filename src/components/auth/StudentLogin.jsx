@@ -64,7 +64,7 @@ export default function StudentLogin({ onLogin, onOpenTeacherPage }) {
         {/* 우측 상단 버전 표시 뱃지 */}
         <div className="absolute top-6 right-8 hidden sm:flex items-center space-x-1.5 text-xs text-slate-400 font-mono font-semibold">
           <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>v0.7</span>
+          <span>v1.0</span>
         </div>
 
         {/* 좌측 안내 및 이름 입력 영역 */}
@@ -117,7 +117,7 @@ export default function StudentLogin({ onLogin, onOpenTeacherPage }) {
             <div className="flex items-center space-x-1.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>지도교사: 호림T</span>
-              <span className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">v0.7</span>
+              <span className="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded">v1.0</span>
             </div>
             <button
               type="button"
