@@ -3,7 +3,7 @@ import LessonContainer from './LessonContainer';
 import QuizSection from './QuizSection';
 import { Play, RotateCcw, ArrowRight, CheckCircle2, Bot, Flag, ShieldAlert } from 'lucide-react';
 
-export default function Lesson2({ onBack, onCompleteLesson }) {
+export default function Lesson2({ onBack, onSelectLesson, onCompleteLesson }) {
   const [activeTab, setActiveTab] = useState('concept');
 
   // 5x5 그리드 로봇 시뮬레이터 상태
@@ -138,6 +138,8 @@ export default function Lesson2({ onBack, onCompleteLesson }) {
   return (
     <LessonContainer
       lesson={lessonInfo}
+      currentLessonId={2}
+      onSelectLesson={onSelectLesson}
       onBack={onBack}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
@@ -389,7 +391,8 @@ export default function Lesson2({ onBack, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
-          onComplete={(score) => onCompleteLesson(2, score)}
+          nextLessonId={3}
+          onComplete={(score, nextId) => onCompleteLesson(2, score, nextId)}
         />
       )}
     </LessonContainer>

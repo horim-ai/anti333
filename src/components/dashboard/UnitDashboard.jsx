@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, Lock, ArrowRight, Sparkles, Award, Star, Unlock } from 'lucide-react';
+import { BookOpen, CheckCircle2, ArrowRight, Sparkles, Award, Star, PlayCircle } from 'lucide-react';
 import FinalReportModal from './FinalReportModal';
 
 export default function UnitDashboard({ studentData, onSelectLesson }) {
   const [showFinalReport, setShowFinalReport] = useState(false);
-  const [unlockAll, setUnlockAll] = useState(false); // 교사용 전체 열기 토글
 
   const lessonsProgress = studentData?.lessonsProgress || {
     1: { completed: false, score: 0 },
@@ -18,7 +17,7 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
       id: 1,
       title: "1차시: 문제 분해와 알고리즘",
       desc: "문제를 작은 단계로 쪼개고 순서도로 명확하게 표현해 봅니다.",
-      tag: "핵심 기초",
+      tag: "1차시",
       duration: "15분",
       isUnlocked: true,
       isCompleted: lessonsProgress[1]?.completed || false,
@@ -28,9 +27,9 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
       id: 2,
       title: "2차시: 순차·선택·반복 구조",
       desc: "로봇을 탈출시키는 명령 블록을 통해 3대 제어 구조를 탐험합니다.",
-      tag: "블록 실습",
+      tag: "2차시",
       duration: "15분",
-      isUnlocked: unlockAll || lessonsProgress[1]?.completed || false,
+      isUnlocked: true,
       isCompleted: lessonsProgress[2]?.completed || false,
       score: lessonsProgress[2]?.score || 0
     },
@@ -38,9 +37,9 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
       id: 3,
       title: "3차시: 변수와 리스트",
       desc: "데이터를 담는 상자와 순서가 있는 사물함(목록)을 시뮬레이션합니다.",
-      tag: "데이터 조작",
+      tag: "3차시",
       duration: "15분",
-      isUnlocked: unlockAll || lessonsProgress[2]?.completed || false,
+      isUnlocked: true,
       isCompleted: lessonsProgress[3]?.completed || false,
       score: lessonsProgress[3]?.score || 0
     },
@@ -48,9 +47,9 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
       id: 4,
       title: "4차시: 프로그램 설계와 디버깅",
       desc: "버그가 있는 프로그램을 찾아서 직접 디버깅하고 완성합니다.",
-      tag: "문제 해결",
+      tag: "4차시",
       duration: "15분",
-      isUnlocked: unlockAll || lessonsProgress[3]?.completed || false,
+      isUnlocked: true,
       isCompleted: lessonsProgress[4]?.completed || false,
       score: lessonsProgress[4]?.score || 0
     }
@@ -79,7 +78,7 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
             {studentData?.studentName ? `${studentData.studentName} 학생, 환영합니다!` : '알고리즘과 프로그래밍 단원에 오신 것을 환영합니다!'}
           </h2>
           <p className="mt-2 text-indigo-100 text-sm max-w-xl leading-relaxed">
-            총 4개의 차시로 구성된 인터랙티브 단원 학습입니다. 태블릿 화면에서 직접 블록을 조작하고 퀴즈를 풀며 컴퓨팅 사고력을 키워보세요.
+            모든 차시를 자유롭게 선택하여 학습할 수 있습니다. 태블릿 화면에서 직접 블록을 조작하고 퀴즈를 풀며 컴퓨팅 사고력을 키워보세요.
           </p>
         </div>
 
@@ -109,30 +108,19 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
         </div>
       </div>
 
-      {/* 차시 목록 헤더 & 교사용 전체 해제 토글 */}
+      {/* 차시 목록 헤더 */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-xl font-bold text-slate-800">단원 학습 차시 목록</h3>
-          <p className="text-sm text-slate-500 mt-0.5">1차시부터 순서대로 학습을 완료해 보세요.</p>
+          <h3 className="text-xl font-bold text-slate-800">단원 학습 차시 목록 (모든 차시 학습 가능)</h3>
+          <p className="text-sm text-slate-500 mt-0.5">원하는 차시 카드를 터치하여 언제든 학습을 시작할 수 있습니다.</p>
         </div>
-        
-        {/* 교사/자율용 전체 잠금 해제 토글 */}
-        <button
-          type="button"
-          onClick={() => setUnlockAll(!unlockAll)}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
-            unlockAll
-              ? 'bg-amber-100 border-amber-300 text-amber-900'
-              : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
-          }`}
-          title="수업 중 원하는 차시를 바로 열 수 있는 교사용 모드입니다."
-        >
-          <Unlock className="w-3.5 h-3.5" />
-          <span>{unlockAll ? '전체 차시 열림(교사모드)' : '순차 잠금 해제 모드'}</span>
-        </button>
+        <div className="flex items-center space-x-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          <span>전 차시 오픈 완료</span>
+        </div>
       </div>
 
-      {/* 차시 카드 그리드 (태블릿 2열 반응형) */}
+      {/* 차시 카드 그리드 (태블릿 2열 반응형 - 모든 카드 즉시 활성화) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {lessons.map((lesson) => {
           return (
@@ -140,10 +128,8 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
               key={lesson.id}
               className={`rounded-3xl p-6 border transition-all duration-200 flex flex-col justify-between ${
                 lesson.isCompleted
-                  ? 'bg-emerald-50/40 border-emerald-300 shadow-sm'
-                  : lesson.isUnlocked
-                  ? 'bg-white border-indigo-200 shadow-md shadow-indigo-50/50 hover:border-indigo-400 hover:shadow-lg'
-                  : 'bg-slate-50/70 border-slate-200/80 opacity-75'
+                  ? 'bg-emerald-50/50 border-emerald-300 shadow-md hover:border-emerald-400'
+                  : 'bg-white border-indigo-200 shadow-md shadow-indigo-50/50 hover:border-indigo-400 hover:shadow-lg'
               }`}
             >
               <div>
@@ -151,9 +137,7 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
                   <span className={`text-xs font-bold px-3 py-1 rounded-full ${
                     lesson.isCompleted
                       ? 'bg-emerald-100 text-emerald-800'
-                      : lesson.isUnlocked
-                      ? 'bg-indigo-50 text-indigo-600 border border-indigo-100'
-                      : 'bg-slate-200 text-slate-500'
+                      : 'bg-indigo-50 text-indigo-600 border border-indigo-100'
                   }`}>
                     {lesson.tag} · {lesson.duration}
                   </span>
@@ -163,14 +147,10 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>완료 ({lesson.score}점)</span>
                     </div>
-                  ) : lesson.isUnlocked ? (
-                    <span className="flex items-center space-x-1 text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
-                      <span>학습 가능</span>
-                    </span>
                   ) : (
-                    <span className="flex items-center space-x-1 text-xs font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>이전 차시 완료 후 오픈</span>
+                    <span className="flex items-center space-x-1 text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                      <PlayCircle className="w-3.5 h-3.5" />
+                      <span>학습 가능</span>
                     </span>
                   )}
                 </div>
@@ -188,22 +168,19 @@ export default function UnitDashboard({ studentData, onSelectLesson }) {
                       ))}
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-400 font-medium">
-                      {lesson.isUnlocked ? '터치하여 바로 시작' : '잠금 상태'}
+                    <span className="text-xs text-indigo-600 font-semibold">
+                      바로 학습 가능
                     </span>
                   )}
                 </div>
 
                 <button
                   type="button"
-                  disabled={!lesson.isUnlocked}
                   onClick={() => onSelectLesson(lesson.id)}
-                  className={`h-11 px-5 rounded-xl font-bold text-sm flex items-center space-x-1.5 transition-all ${
+                  className={`h-11 px-5 rounded-xl font-bold text-sm flex items-center space-x-1.5 transition-all shadow-sm active:scale-95 ${
                     lesson.isCompleted
-                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
-                      : lesson.isUnlocked
-                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm active:scale-95'
-                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-100'
                   }`}
                 >
                   <span>{lesson.isCompleted ? '다시 학습' : '학습 시작'}</span>

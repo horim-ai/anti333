@@ -60,7 +60,7 @@ export default function App() {
     setActiveLessonId(null);
   };
 
-  const handleCompleteLesson = (lessonId, score) => {
+  const handleCompleteLesson = (lessonId, score, nextLessonId = null) => {
     if (!currentStudentId || !studentData) return;
 
     const updatedProgress = {
@@ -72,17 +72,19 @@ export default function App() {
       }
     };
 
-    const nextLesson = lessonId < 4 && score >= 60 ? lessonId + 1 : studentData.currentLesson;
-
     const updatedData = {
       ...studentData,
-      currentLesson: Math.max(nextLesson, studentData.currentLesson || 1),
       lessonsProgress: updatedProgress
     };
 
     saveStudentData(currentStudentId, updatedData);
     setStudentData(updatedData);
-    setActiveLessonId(null); // 대시보드로 돌아가기
+
+    if (nextLessonId) {
+      setActiveLessonId(nextLessonId);
+    } else {
+      setActiveLessonId(null); // 대시보드로 돌아가기
+    }
   };
 
   return (
@@ -104,21 +106,25 @@ export default function App() {
         ) : activeLessonId === 1 ? (
           <Lesson1
             onBack={() => setActiveLessonId(null)}
+            onSelectLesson={(id) => setActiveLessonId(id)}
             onCompleteLesson={handleCompleteLesson}
           />
         ) : activeLessonId === 2 ? (
           <Lesson2
             onBack={() => setActiveLessonId(null)}
+            onSelectLesson={(id) => setActiveLessonId(id)}
             onCompleteLesson={handleCompleteLesson}
           />
         ) : activeLessonId === 3 ? (
           <Lesson3
             onBack={() => setActiveLessonId(null)}
+            onSelectLesson={(id) => setActiveLessonId(id)}
             onCompleteLesson={handleCompleteLesson}
           />
         ) : activeLessonId === 4 ? (
           <Lesson4
             onBack={() => setActiveLessonId(null)}
+            onSelectLesson={(id) => setActiveLessonId(id)}
             onCompleteLesson={handleCompleteLesson}
           />
         ) : (

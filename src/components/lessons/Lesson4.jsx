@@ -3,7 +3,7 @@ import LessonContainer from './LessonContainer';
 import QuizSection from './QuizSection';
 import { Bug, CheckCircle2, RotateCcw, ArrowRight, AlertTriangle, ShieldCheck } from 'lucide-react';
 
-export default function Lesson4({ onBack, onCompleteLesson }) {
+export default function Lesson4({ onBack, onSelectLesson, onCompleteLesson }) {
   const [activeTab, setActiveTab] = useState('concept');
 
   // 디버깅 실습 3개 미션 상태
@@ -89,6 +89,8 @@ export default function Lesson4({ onBack, onCompleteLesson }) {
   return (
     <LessonContainer
       lesson={lessonInfo}
+      currentLessonId={4}
+      onSelectLesson={onSelectLesson}
       onBack={onBack}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
@@ -251,7 +253,8 @@ export default function Lesson4({ onBack, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
-          onComplete={(score) => onCompleteLesson(4, score)}
+          nextLessonId={null}
+          onComplete={(score, nextId) => onCompleteLesson(4, score, nextId)}
         />
       )}
     </LessonContainer>

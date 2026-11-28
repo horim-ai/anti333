@@ -3,7 +3,7 @@ import LessonContainer from './LessonContainer';
 import QuizSection from './QuizSection';
 import { Plus, Minus, X, ArrowRight, CheckCircle2, Box, ShoppingCart, Trash2 } from 'lucide-react';
 
-export default function Lesson3({ onBack, onCompleteLesson }) {
+export default function Lesson3({ onBack, onSelectLesson, onCompleteLesson }) {
   const [activeTab, setActiveTab] = useState('concept');
 
   // 실습 1: 변수 상자 인터랙션
@@ -56,6 +56,8 @@ export default function Lesson3({ onBack, onCompleteLesson }) {
   return (
     <LessonContainer
       lesson={lessonInfo}
+      currentLessonId={3}
+      onSelectLesson={onSelectLesson}
       onBack={onBack}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
@@ -277,7 +279,8 @@ export default function Lesson3({ onBack, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
-          onComplete={(score) => onCompleteLesson(3, score)}
+          nextLessonId={4}
+          onComplete={(score, nextId) => onCompleteLesson(3, score, nextId)}
         />
       )}
     </LessonContainer>

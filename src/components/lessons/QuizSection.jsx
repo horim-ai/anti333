@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle, HelpCircle, ArrowRight, RotateCcw, Award } from 'lucide-react';
+import { CheckCircle2, XCircle, HelpCircle, ArrowRight, RotateCcw, Award, PlayCircle } from 'lucide-react';
 
-export default function QuizSection({ quizzes, onComplete }) {
+export default function QuizSection({ quizzes, nextLessonId, onComplete }) {
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [showExplanation, setShowExplanation] = useState({});
@@ -59,7 +59,6 @@ export default function QuizSection({ quizzes, onComplete }) {
       </div>
 
       {quizzes.map((q, qIndex) => {
-        const isAnswered = selectedAnswers[qIndex] !== undefined;
         const isCorrect = submitted && selectedAnswers[qIndex] === q.correct;
         const isWrong = submitted && selectedAnswers[qIndex] !== q.correct;
 
@@ -170,28 +169,36 @@ export default function QuizSection({ quizzes, onComplete }) {
             <ArrowRight className="w-5 h-5" />
           </button>
         ) : (
-          <div className="w-full flex items-center justify-between gap-4">
+          <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleRetry}
-              className="h-14 px-6 rounded-2xl border-2 border-slate-300 hover:bg-slate-50 font-bold text-sm text-slate-700 flex items-center space-x-2 transition-all"
+              className="w-full sm:w-auto h-13 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold text-xs text-slate-700 flex items-center justify-center space-x-1.5 transition-all"
             >
               <RotateCcw className="w-4 h-4" />
               <span>다시 풀기</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => onComplete(score)}
-              className={`flex-1 h-14 rounded-2xl font-bold text-base flex items-center justify-center space-x-2 transition-all shadow-md ${
-                isPassed
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-100'
-                  : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-100'
-              }`}
-            >
-              <span>{isPassed ? '차시 완료하고 대시보드로 이동' : '점수 저장하고 대시보드로 이동'}</span>
-              <ArrowRight className="w-5 h-5" />
-            </button>
+            <div className="flex items-center space-x-2 w-full sm:w-auto flex-1 justify-end">
+              <button
+                type="button"
+                onClick={() => onComplete(score, null)}
+                className="flex-1 sm:flex-initial h-13 px-5 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 font-bold text-xs text-indigo-700 transition-all"
+              >
+                대시보드로 이동
+              </button>
+
+              {nextLessonId && (
+                <button
+                  type="button"
+                  onClick={() => onComplete(score, nextLessonId)}
+                  className="flex-1 sm:flex-initial h-13 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-100 flex items-center justify-center space-x-1.5 transition-all"
+                >
+                  <span>다음 {nextLessonId}차시 바로 시작</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

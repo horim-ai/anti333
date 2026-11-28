@@ -3,7 +3,7 @@ import LessonContainer from './LessonContainer';
 import QuizSection from './QuizSection';
 import { Layers, GitMerge, ArrowRight, CheckCircle2, RotateCcw, Sparkles, HelpCircle } from 'lucide-react';
 
-export default function Lesson1({ onBack, onCompleteLesson }) {
+export default function Lesson1({ onBack, onSelectLesson, onCompleteLesson }) {
   const [activeTab, setActiveTab] = useState('concept');
 
   // 실습 1: 샌드위치 만들기 단계 정렬 상태
@@ -82,6 +82,8 @@ export default function Lesson1({ onBack, onCompleteLesson }) {
   return (
     <LessonContainer
       lesson={lessonInfo}
+      currentLessonId={1}
+      onSelectLesson={onSelectLesson}
       onBack={onBack}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
@@ -311,7 +313,8 @@ export default function Lesson1({ onBack, onCompleteLesson }) {
       {activeTab === 'quiz' && (
         <QuizSection
           quizzes={quizzes}
-          onComplete={(score) => onCompleteLesson(1, score)}
+          nextLessonId={2}
+          onComplete={(score, nextId) => onCompleteLesson(1, score, nextId)}
         />
       )}
     </LessonContainer>
