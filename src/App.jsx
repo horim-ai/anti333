@@ -8,6 +8,7 @@ import Lesson2 from './components/lessons/Lesson2';
 import Lesson3 from './components/lessons/Lesson3';
 import Lesson4 from './components/lessons/Lesson4';
 import { getActiveStudentId, setActiveStudentId, getStudentData, saveStudentData } from './utils/storage';
+import { sendToGoogleSheet } from './utils/sheetApi';
 
 export default function App() {
   const [currentStudentId, setCurrentStudentId] = useState(null);
@@ -84,6 +85,9 @@ export default function App() {
 
     saveStudentData(currentStudentId, updatedData);
     setStudentData(updatedData);
+
+    // 차시 완료 시 구글 시트와 백그라운드 자동 동기화 (설정된 URL이 있을 경우)
+    sendToGoogleSheet(updatedData, false).catch(err => console.log('Auto-sync notice:', err));
 
     if (nextLessonId) {
       setActiveLessonId(nextLessonId);

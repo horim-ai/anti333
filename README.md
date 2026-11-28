@@ -42,6 +42,21 @@ http://localhost:3000
 
 ---
 
+## 📊 구글 스프레드시트(Apps Script) 연동 방법 (선생님용)
+
+학생들의 4개 차시 학습 점수와 최종 제출 현황을 구글 시트로 실시간 자동 수집할 수 있습니다.
+
+1. 새 구글 스프레드시트 생성
+2. 메뉴 **[확장 프로그램] → [Apps Script]** 클릭
+3. 프로젝트 내 [`google-apps-script.js`](file:///c:/Users/Owner/Desktop/anti/google-apps-script.js) 파일의 코드를 복사하여 붙여넣고 저장
+4. 우측 상단 **[배포] → [새 배포]** 클릭:
+   - 유형: **웹 앱(Web App)** 선택
+   - 액세스 권한: **모든 사용자(Anyone)** 로 설정 후 배포 클릭
+5. 발급된 웹 앱 URL(`https://script.google.com/macros/s/.../exec`)을 복사
+6. 우리 학습 앱 상단 헤더 우측의 **⚙️ (설정)** 아이콘을 눌러 해당 URL을 붙여넣고 저장하면 모든 학생 기기에서 시트로 실시간 점수가 수집됩니다!
+
+---
+
 ## 🚀 깃허브(GitHub) & 버셀(Vercel) 배포 방법
 
 ### 1. GitHub Desktop으로 저장소 올리기

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { Award, CheckCircle2, Copy, Sparkles, X, Star } from 'lucide-react';
+import { Award, CheckCircle2, Copy, Sparkles, X, Star, Send, FileSpreadsheet } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { sendToGoogleSheet, getSheetUrl } from '../../utils/sheetApi';
 
 export default function FinalReportModal({ studentData, onClose }) {
   const [copied, setCopied] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // 성취도 및 통계 계산
   const lessonsProgress = studentData?.lessonsProgress || {};
@@ -30,7 +33,6 @@ export default function FinalReportModal({ studentData, onClose }) {
   }, []);
 
   // 교사 제출용 고유 확인 코드 생성
-  // 형식: [학번:XXXX|이름:XXX|완료:4/4|평균:XX점|확인코드:ALG-XXXX]
   const checksum = ((parseInt(studentData?.studentId || '1000', 10) * 7 + avgScore * 13) % 9999).toString().padStart(4, '0');
   const submissionCode = `[학번:${studentData?.studentId}|이름:${studentData?.studentName}|차시완료:${completedCount}/4|평균점수:${avgScore}점|검증코드:ALG-${checksum}]`;
 
@@ -44,9 +46,26 @@ export default function FinalReportModal({ studentData, onClose }) {
     }
   };
 
+  const handleSubmitToSheet = async () => {
+    const sheetUrl = getSheetUrl();
+    if (!sheetUrl) {
+      alert('선생님의 구글 시트 웹 앱 URL이 설정되지 않았습니다. 상단 ⚙️ 설정에서 구글 시트 URL을 먼저 등록해 주세요.');
+      return;
+    }
+    setSubmitting(true);
+    const res = await sendToGoogleSheet(studentData, true);
+    setSubmitting(false);
+
+    if (res.success) {
+      setSubmitSuccess(true);
+    } else {
+      alert('전송 중 오류가 발생했습니다: ' + (res.reason || '네트워크 오류'));
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
         
         {/* 닫기 버튼 */}
         <button
@@ -67,12 +86,12 @@ export default function FinalReportModal({ studentData, onClose }) {
             축하합니다, {studentData?.studentName} 학생!
           </h3>
           <p className="text-slate-500 text-sm mt-1">
-            중학교 정보 '알고리즘과 프로그래밍' 4개 차시 학습을 모두 이수하였습니다.
+            중학교 정보 '알고리즘과 프로그래밍' 단원 학습 성취 결과입니다.
           </p>
         </div>
 
         {/* 차시별 점수 현황 카드 */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
           {[
             { id: 1, title: '1차시', name: '문제 분해' },
             { id: 2, title: '2차시', name: '제어 구조' },
@@ -96,7 +115,7 @@ export default function FinalReportModal({ studentData, onClose }) {
         </div>
 
         {/* 종합 점수 및 완료 통계 */}
-        <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200 flex items-center justify-between mb-6">
+        <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-200 flex items-center justify-between mb-5">
           <div>
             <div className="text-xs text-indigo-600 font-semibold">학습자 정보</div>
             <div className="text-base font-extrabold text-indigo-950">
@@ -109,14 +128,57 @@ export default function FinalReportModal({ studentData, onClose }) {
           </div>
         </div>
 
-        {/* 교사 제출용 결과 코드 복사 영역 */}
+        {/* 구글 시트로 직접 과제 제출하기 버튼 */}
+        <div className="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-bold text-emerald-900 flex items-center space-x-1.5">
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              <span>선생님 구글 시트로 실시간 온라인 제출</span>
+            </span>
+            {submitSuccess && (
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-200/80 px-2.5 py-0.5 rounded-full flex items-center space-x-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>제출 완료!</span>
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-emerald-700 mb-3 leading-relaxed">
+            [선생님께 과제 제출하기] 버튼을 누르면 학번, 이름, 4개 차시 점수 및 평균이 선생님의 구글 스프레드시트에 즉시 기록됩니다.
+          </p>
+          <button
+            type="button"
+            onClick={handleSubmitToSheet}
+            disabled={submitting}
+            className={`w-full h-12 rounded-xl font-bold text-sm flex items-center justify-center space-x-2 transition-all shadow-md ${
+              submitSuccess
+                ? 'bg-emerald-600 text-white'
+                : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-200 active:scale-[0.98]'
+            }`}
+          >
+            {submitting ? (
+              <span>구글 시트로 전송 중...</span>
+            ) : submitSuccess ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>선생님 구글 시트에 성공적으로 제출되었습니다! (다시 제출 가능)</span>
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4" />
+                <span>선생님께 과제 제출하기 (구글 시트 전송)</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* 텍스트 코드 복사 (대체 제출 방식) */}
         <div className="p-4 rounded-2xl bg-slate-900 text-slate-200">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-400 flex items-center space-x-1">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>수업 과제 제출용 결과 코드</span>
+              <span>설문지/패들렛 수동 제출용 확인 코드</span>
             </span>
-            <span className="text-[11px] text-slate-500">구글 설문지 / 패들렛 제출용</span>
+            <span className="text-[11px] text-slate-500">클립보드 복사</span>
           </div>
 
           <div className="p-2.5 rounded-xl bg-slate-800 text-xs font-mono text-emerald-400 break-all select-all mb-3">
@@ -126,10 +188,10 @@ export default function FinalReportModal({ studentData, onClose }) {
           <button
             type="button"
             onClick={handleCopyCode}
-            className={`w-full h-12 rounded-xl font-bold text-sm flex items-center justify-center space-x-2 transition-all ${
+            className={`w-full h-11 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition-all ${
               copied
-                ? 'bg-emerald-600 text-white'
-                : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-700 hover:bg-slate-600 text-white'
             }`}
           >
             {copied ? (
@@ -140,7 +202,7 @@ export default function FinalReportModal({ studentData, onClose }) {
             ) : (
               <>
                 <Copy className="w-4 h-4" />
-                <span>제출 결과 코드 복사하기</span>
+                <span>확인 코드 클립보드 복사</span>
               </>
             )}
           </button>
