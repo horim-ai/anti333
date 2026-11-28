@@ -3,6 +3,10 @@ import Header from './components/common/Header';
 import RotateNotice from './components/common/RotateNotice';
 import StudentLogin from './components/auth/StudentLogin';
 import UnitDashboard from './components/dashboard/UnitDashboard';
+import Lesson1 from './components/lessons/Lesson1';
+import Lesson2 from './components/lessons/Lesson2';
+import Lesson3 from './components/lessons/Lesson3';
+import Lesson4 from './components/lessons/Lesson4';
 import { getActiveStudentId, setActiveStudentId, getStudentData, saveStudentData } from './utils/storage';
 
 export default function App() {
@@ -40,7 +44,6 @@ export default function App() {
       };
       saveStudentData(studentId, data);
     } else {
-      // 기존 데이터에 이름 업데이트
       data = {
         ...data,
         studentName: studentName || data.studentName || ''
@@ -55,6 +58,31 @@ export default function App() {
     setCurrentStudentId(null);
     setStudentData(null);
     setActiveLessonId(null);
+  };
+
+  const handleCompleteLesson = (lessonId, score) => {
+    if (!currentStudentId || !studentData) return;
+
+    const updatedProgress = {
+      ...studentData.lessonsProgress,
+      [lessonId]: {
+        completed: score >= 60 ? true : studentData.lessonsProgress[lessonId]?.completed || false,
+        score: Math.max(score, studentData.lessonsProgress[lessonId]?.score || 0),
+        tries: (studentData.lessonsProgress[lessonId]?.tries || 0) + 1
+      }
+    };
+
+    const nextLesson = lessonId < 4 && score >= 60 ? lessonId + 1 : studentData.currentLesson;
+
+    const updatedData = {
+      ...studentData,
+      currentLesson: Math.max(nextLesson, studentData.currentLesson || 1),
+      lessonsProgress: updatedProgress
+    };
+
+    saveStudentData(currentStudentId, updatedData);
+    setStudentData(updatedData);
+    setActiveLessonId(null); // 대시보드로 돌아가기
   };
 
   return (
@@ -73,6 +101,26 @@ export default function App() {
       <main className="flex-1 w-full max-w-7xl mx-auto">
         {!currentStudentId ? (
           <StudentLogin onLogin={handleLogin} />
+        ) : activeLessonId === 1 ? (
+          <Lesson1
+            onBack={() => setActiveLessonId(null)}
+            onCompleteLesson={handleCompleteLesson}
+          />
+        ) : activeLessonId === 2 ? (
+          <Lesson2
+            onBack={() => setActiveLessonId(null)}
+            onCompleteLesson={handleCompleteLesson}
+          />
+        ) : activeLessonId === 3 ? (
+          <Lesson3
+            onBack={() => setActiveLessonId(null)}
+            onCompleteLesson={handleCompleteLesson}
+          />
+        ) : activeLessonId === 4 ? (
+          <Lesson4
+            onBack={() => setActiveLessonId(null)}
+            onCompleteLesson={handleCompleteLesson}
+          />
         ) : (
           <UnitDashboard
             studentData={studentData}
