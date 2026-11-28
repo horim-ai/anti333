@@ -24,6 +24,11 @@ export default function App() {
     }
   }, []);
 
+  useEffect(() => {
+    // 차시 변경 또는 화면 전환 시 스크롤 최상단 초기화
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeLessonId]);
+
   const handleLogin = (studentId, studentName, isResume = true) => {
     setActiveStudentId(studentId);
     setCurrentStudentId(studentId);
