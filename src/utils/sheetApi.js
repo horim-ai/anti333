@@ -3,9 +3,10 @@
  */
 
 const SHEET_URL_KEY = 'algostep_teacher_sheet_url';
+export const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbws_brJHyXLQAsFeZ3vB22_I2TApV3kpppJvV9-RaUVs7BClk2KVjEw6pq8r6W8KVs/exec';
 
 export const getSheetUrl = () => {
-  return localStorage.getItem(SHEET_URL_KEY) || '';
+  return localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_URL;
 };
 
 export const setSheetUrl = (url) => {

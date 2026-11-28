@@ -46,14 +46,9 @@ http://localhost:3000
 
 학생들의 4개 차시 학습 점수와 최종 제출 현황을 구글 시트로 실시간 자동 수집할 수 있습니다.
 
-1. 새 구글 스프레드시트 생성
-2. 메뉴 **[확장 프로그램] → [Apps Script]** 클릭
-3. 프로젝트 내 [`google-apps-script.js`](file:///c:/Users/Owner/Desktop/anti/google-apps-script.js) 파일의 코드를 복사하여 붙여넣고 저장
-4. 우측 상단 **[배포] → [새 배포]** 클릭:
-   - 유형: **웹 앱(Web App)** 선택
-   - 액세스 권한: **모든 사용자(Anyone)** 로 설정 후 배포 클릭
-5. 발급된 웹 앱 URL(`https://script.google.com/macros/s/.../exec`)을 복사
-6. 우리 학습 앱 상단 헤더 우측의 **⚙️ (설정)** 아이콘을 눌러 해당 URL을 붙여넣고 저장하면 모든 학생 기기에서 시트로 실시간 점수가 수집됩니다!
+- **기본 연동 웹 앱 URL**: `https://script.google.com/macros/s/AKfycbws_brJHyXLQAsFeZ3vB22_I2TApV3kpppJvV9-RaUVs7BClk2KVjEw6pq8r6W8KVs/exec` (앱 코드에 기본 내장 완료)
+- 학생들이 태블릿이나 노트북에서 접속 시 별도 설정 없이 바로 선생님의 구글 시트로 결과가 전송됩니다.
+- 필요 시 상단 헤더 우측의 **⚙️ (설정)** 아이콘을 눌러 언제든 다른 시트 URL로 변경할 수 있습니다.
 
 ---
 
